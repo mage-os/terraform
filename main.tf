@@ -126,7 +126,7 @@ import {
 }
 
 resource "github_branch_protection" "repositories-release-please" {
-  for_each      = { for key, value in var.repositories : key => value if try(value.release_please_branch, "") != "" }
+  for_each      = { for key, value in var.repositories : key => value if try(value.release_please_branch, "") != "" && try(value.visibility, "public") != "private" }
   repository_id = github_repository.repositories[each.key].node_id
   pattern       = each.value.release_please_branch
   restrict_pushes {
@@ -137,7 +137,7 @@ resource "github_branch_protection" "repositories-release-please" {
 }
 
 resource "github_branch_protection" "repositories" {
-  for_each      = { for key, value in var.repositories : key => value if try(value.archived, false) == false }
+  for_each      = { for key, value in var.repositories : key => value if try(value.archived, false) == false && try(value.visibility, "public") != "private" }
   repository_id = github_repository.repositories[each.key].node_id
   pattern       = "*"
 
