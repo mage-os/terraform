@@ -110,6 +110,7 @@ resource "github_repository" "repositories" {
   delete_branch_on_merge = true
   homepage_url           = try(each.value.homepage_url, "")
   archived               = try(each.value.archived, false)
+  visibility             = try(each.value.visibility, null)
 
   lifecycle {
     # Never try to replace repository in order to change its configuration.
@@ -117,6 +118,11 @@ resource "github_repository" "repositories" {
     # The GitHub App lacks Pages permission; without this, repos with Pages enabled fail with 403 on apply.
     ignore_changes = [pages]
   }
+}
+
+import {
+  to = github_repository.repositories["mage-os-org-dns"]
+  id = "mage-os-org-dns"
 }
 
 resource "github_branch_protection" "repositories-release-please" {

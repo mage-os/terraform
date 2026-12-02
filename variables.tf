@@ -360,6 +360,13 @@ variable "repositories" {
       homepage_url   = "https://mage-os.org"
     }
 
+    mage-os-org-dns = {
+      description = "DNS configuration for the mage-os.org domain."
+      teams       = ["infrastructure"]
+      topics      = ["mage-os", "dns"]
+      visibility  = "private"
+    }
+
     mage-os-website = {
       description  = "Source of the mage-os.org website."
       teams        = ["content"]

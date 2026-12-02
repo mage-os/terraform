@@ -36,6 +36,7 @@ All config lives in `variables.tf` default values.
 - `default_branch` (optional, string)
 - `homepage_url` (optional, string)
 - `archived` (optional, bool — skips branch protection + eComscan)
+- `visibility` (optional, `public`/`private`/`internal` — unset leaves GitHub's current value alone)
 - `is_part_of_monorepo` (optional, bool — restricts push to mage-os-ci only)
 - `release_please_branch` (optional, string — adds protected branch for release-please)
 
