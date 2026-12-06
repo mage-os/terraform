@@ -263,7 +263,7 @@ resource "github_repository_file" "sansec_ecomscan_workflow" {
   repository          = github_repository.repositories[each.key].name
   branch              = github_repository.repositories[each.key].default_branch
   file                = ".github/workflows/sansec-ecomscan.yml"
-  content             = <<-EOT
+  content             = each.key == "devdocs" ? file("${path.module}/workflows/devdocs-sansec-ecomscan.yml") : <<-EOT
 name: Sansec eComscan Security Scan
 
 on:
