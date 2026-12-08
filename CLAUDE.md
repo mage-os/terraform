@@ -17,6 +17,7 @@ No modules. All config is in two files:
 ```bash
 tofu fmt           # auto-fix formatting (must pass CI)
 tofu init -backend=false && tofu validate  # local syntax check
+tofu test          # plan-only tests in tests/ (mock provider, no credentials)
 ```
 
 ## Provider/Backend
@@ -39,6 +40,7 @@ All config lives in `variables.tf` default values.
 - `visibility` (optional, `public`/`private`/`internal` — unset leaves GitHub's current value alone; `private` skips branch protection, which the org plan doesn't support for private repos)
 - `is_part_of_monorepo` (optional, bool — restricts push to mage-os-ci only)
 - `release_please_branch` (optional, string — adds protected branch for release-please)
+- `branch_protection_patterns` (optional, list of branch names or fnmatch patterns without `refs/heads/` — protected by the repo's ruleset in addition to the default branch)
 
 **`mirror_repositories`** map — key = `mirror-{upstream-name}`:
 - `description` (required), `teams` (required), `topics` (optional)
@@ -60,6 +62,7 @@ github_repository.repositories      — source repos (auto_init, delete_branch_o
   github_branch_default             — custom default branches
   github_branch_protection          — require PR reviews (1 approval, code owner, tech-lead dismissal), team/user push restrictions
   github_branch_protection...release-please — release-please branch protection
+  github_repository_ruleset.repositories — "protected-branches" ruleset: default branch + branch_protection_patterns; no deletion/force-push, PR with 1 code-owner approval; org admins + Terraform App bypass always; tech-lead team bypasses on PR merges only
   github_team_repository.teams      — team push access
   github_team_repository.tech-lead  — tech-lead gets maintain on all repos
   github_repository_file.codeowners — auto-generated from teams/users
@@ -106,4 +109,6 @@ Only `.tf` changes trigger workflows. Concurrency group `tofu-ci` prevents paral
 - `$${{ }}` in `github_repository_file` content is intentional — escapes GitHub Actions expressions from Terraform interpolation
 - `data.github_user.users` dynamically resolves repo `users` entries — user must exist on GitHub or plan fails
 - Branch protection uses `pattern = "*"` (all branches, not just default)
+- Rulesets apply only to public, non-archived, non-monorepo repos
+- In `branch_protection_patterns`, `*` doesn't match `/` (`release/*` matches `release/3.x`, not `release/a/b`)
 - `/plan` ACL is hardcoded in `tofu-plan.yml` `if` condition

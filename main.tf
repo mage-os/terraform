@@ -120,11 +120,6 @@ resource "github_repository" "repositories" {
   }
 }
 
-import {
-  to = github_repository.repositories["mage-os-org-dns"]
-  id = "mage-os-org-dns"
-}
-
 resource "github_branch_protection" "repositories-release-please" {
   for_each      = { for key, value in var.repositories : key => value if try(value.release_please_branch, "") != "" && try(value.visibility, "public") != "private" }
   repository_id = github_repository.repositories[each.key].node_id
@@ -161,6 +156,67 @@ resource "github_branch_protection" "repositories" {
       [for team in each.value.teams : github_team.teams[team].node_id],
       [for user in try(each.value.users, []) : data.github_user.users[user].node_id]
     )
+  }
+}
+
+locals {
+  # Public, non-archived source repos that are not monorepo sub-packages.
+  ruleset_repositories = {
+    for key, value in var.repositories : key => value
+    if try(value.archived, false) == false && try(value.visibility, "public") != "private" && !try(value.is_part_of_monorepo, false)
+  }
+}
+
+# Rulesets (unlike classic branch protection) combine with each other and can target
+# ~DEFAULT_BRANCH, whatever its name. The classic "*" rule above is removed for these
+# repos in a follow-up PR, once these rulesets are applied.
+resource "github_repository_ruleset" "repositories" {
+  for_each    = local.ruleset_repositories
+  repository  = github_repository.repositories[each.key].name
+  name        = "protected-branches"
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = concat(
+        ["~DEFAULT_BRANCH"],
+        [for p in try(each.value.branch_protection_patterns, []) : "refs/heads/${p}"]
+      )
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion         = true
+    non_fast_forward = true
+
+    pull_request {
+      required_approving_review_count = 1
+      require_code_owner_review       = true
+      dismiss_stale_reviews_on_push   = true
+    }
+  }
+
+  # Org admins (incl. mage-os-ci) bypass, matching classic enforce_admins = false.
+  bypass_actors {
+    actor_type  = "OrganizationAdmin"
+    actor_id    = 1
+    bypass_mode = "always"
+  }
+
+  # The Terraform GitHub App commits managed files (CODEOWNERS, workflows) to default branches.
+  bypass_actors {
+    actor_type  = "Integration"
+    actor_id    = tonumber(var.github_app_id)
+    bypass_mode = "always"
+  }
+
+  # tech-lead may merge a pull request without the required review, but never push directly.
+  bypass_actors {
+    actor_type  = "Team"
+    actor_id    = tonumber(github_team.teams["tech-lead"].id)
+    bypass_mode = "pull_request"
   }
 }
 
