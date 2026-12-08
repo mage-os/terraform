@@ -328,9 +328,10 @@ variable "repositories" {
     }
 
     generate-mirror-repo-js = {
-      description = "Mage-OS packaging implementation (JavaScript)."
-      teams       = ["infrastructure"]
-      topics      = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "Mage-OS packaging implementation (JavaScript)."
+      teams                      = ["infrastructure"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["release/*"]
     }
 
     github-actions = {
@@ -561,10 +562,11 @@ variable "repositories" {
     }
 
     mageos-magento2 = {
-      description    = "This is the Mage-OS fork of the Magento core at https://github.com/magento/magento2. Mage-OS is an independent nonprofit distribution of Magento Open Source. We are not associated with Adobe or Magento in any way. Issues and PRs are welcome."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is the Mage-OS fork of the Magento core at https://github.com/magento/magento2. Mage-OS is an independent nonprofit distribution of Magento Open Source. We are not associated with Adobe or Magento in any way. Issues and PRs are welcome."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["*-develop", "release/*"]
     }
 
     mageos-magento2-functional-testing-framework = {
