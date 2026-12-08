@@ -31,7 +31,7 @@ All config lives in `variables.tf` default values.
 **`repositories`** map — key = repo name:
 - `description` (required, string)
 - `teams` (required, list of team keys)
-- `users` (optional, list of GitHub usernames — adds direct push access)
+- `users` (optional, list of GitHub usernames — direct collaborators with push, plus CODEOWNERS; authoritative: unlisted direct collaborators are removed)
 - `admins` (optional, list of GitHub usernames — direct admin access; bypasses review. Exception only, never on distribution/infrastructure repos, justify in PR)
 - `topics` (optional, list of strings)
 - `default_branch` (optional, string)
@@ -63,7 +63,7 @@ github_repository.repositories      — source repos (auto_init, delete_branch_o
   github_branch_protection...release-please — release-please branch protection
   github_team_repository.teams      — team push access
   github_team_repository.tech-lead  — tech-lead gets maintain on all repos
-  github_repository_collaborator.admins — direct admin access from `admins`
+  github_repository_collaborators   — direct collaborators from `users` (push) and `admins` (admin); authoritative, Terraform teams ignored
   github_repository_file.codeowners — auto-generated from teams/users
   github_repository_file.merge-upstream-changes — for mageos-* repos with matching mirror-* repo
   github_repository_file.sansec_ecomscan_workflow — security scanning on all non-archived repos
@@ -76,7 +76,7 @@ All changes are in `variables.tf`:
 - **Add source repo:** add entry to `repositories` with `description` + `teams` (auto-creates branch protection, CODEOWNERS, eComscan workflow, tech-lead access)
 - **Add mirror repo:** add entry to `mirror_repositories` as `mirror-{name}` (auto-creates ci-only branch protection)
 - **Archive repo:** set `archived = true`
-- **Add user push access:** add `users = ["username"]` to repo entry
+- **Add user push access:** add `users = ["username"]` to repo entry (never grant direct access by hand — the next apply removes it)
 - **Add user admin access:** add `admins = ["username"]` to repo entry
 - **Import existing repo:** `tofu import github_repository.repositories[\"name\"] name`
 - **Mirror-fork linkage:** `mageos-X` auto-gets `merge-upstream-changes.yml` if `mirror-X` exists
