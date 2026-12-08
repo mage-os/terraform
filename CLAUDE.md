@@ -9,7 +9,7 @@ No modules. All config is in two files:
 - `main.tf` — provider, data sources, all resources
 - `variables.tf` — all variables with defaults as actual config (no .tfvars)
 - `.github/workflows/tofu-checks.yml` — PR: fmt + validate (no secrets)
-- `.github/workflows/tofu-plan.yml` — `/plan` PR comment triggers plan (ACL: Vinai, sprankhub)
+- `.github/workflows/tofu-plan.yml` — `/plan` PR comment triggers plan (ACL: active `infrastructure` team members)
 - `.github/workflows/tofu-apply.yml` — push to main: auto-apply
 
 ## Validation
@@ -106,4 +106,4 @@ Only `.tf` changes trigger workflows. Concurrency group `tofu-ci` prevents paral
 - `$${{ }}` in `github_repository_file` content is intentional — escapes GitHub Actions expressions from Terraform interpolation
 - `data.github_user.users` dynamically resolves repo `users` entries — user must exist on GitHub or plan fails
 - Branch protection uses `pattern = "*"` (all branches, not just default)
-- `/plan` ACL is hardcoded in `tofu-plan.yml` `if` condition
+- `/plan` ACL: the `authorize` job in `tofu-plan.yml` checks the commenter's `infrastructure` team membership with a Terraform App token (members: read)
