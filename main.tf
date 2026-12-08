@@ -120,11 +120,6 @@ resource "github_repository" "repositories" {
   }
 }
 
-import {
-  to = github_repository.repositories["mage-os-org-dns"]
-  id = "mage-os-org-dns"
-}
-
 resource "github_branch_protection" "repositories-release-please" {
   for_each      = { for key, value in var.repositories : key => value if try(value.release_please_branch, "") != "" && try(value.visibility, "public") != "private" }
   repository_id = github_repository.repositories[each.key].node_id
