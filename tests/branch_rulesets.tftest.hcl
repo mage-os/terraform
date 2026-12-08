@@ -53,6 +53,25 @@ run "magento2_patterns" {
   }
 }
 
+run "long_lived_branch_patterns" {
+  command = plan
+
+  assert {
+    condition = alltrue([
+      for repo, pattern in {
+        "mageos-inventory"                  = "refs/heads/develop"
+        "mageos-magento-zend-cache"         = "refs/heads/main"
+        "mageos-magento-zf-db"              = "refs/heads/*.x"
+        "mageos-async-events"               = "refs/heads/*.x"
+        "mageos-magento-composer-installer" = "refs/heads/master"
+        "module-seo"                        = "refs/heads/release/*"
+        "mageos-magento2-sample-data"       = "refs/heads/*-develop"
+      } : contains(github_repository_ruleset.repositories[repo].conditions[0].ref_name[0].include, pattern)
+    ])
+    error_message = "Long-lived non-default branches from the branch inventory must stay protected."
+  }
+}
+
 run "rules_and_bypass" {
   command = plan
 

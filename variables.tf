@@ -383,17 +383,19 @@ variable "repositories" {
     }
 
     mageos-adobe-stock-integration = {
-      description    = "This is a Mage-OS fork of the Magento Adobe Stock Integration Project found at https://github.com/magento/adobe-stock-integration."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento Adobe Stock Integration Project found at https://github.com/magento/adobe-stock-integration."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-async-events = {
-      description    = "This is a Mage-OS repo for the porting of the Magento Asynchronous Events Project found at https://github.com/aligent/magento-async-events."
-      teams          = ["distribution", "async-events"]
-      default_branch = "4.x"
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS repo for the porting of the Magento Asynchronous Events Project found at https://github.com/aligent/magento-async-events."
+      teams                      = ["distribution", "async-events"]
+      default_branch             = "4.x"
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["*.x", "main"]
     }
 
     mageos-async-events-sinks = {
@@ -442,37 +444,42 @@ variable "repositories" {
     }
 
     mageos-composer = {
-      description = "This is a Mage-OS fork of the Magento Composer package Project found at https://github.com/magento/composer."
-      teams       = ["distribution"]
-      topics      = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento Composer package Project found at https://github.com/magento/composer."
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-composer-dependency-version-audit-plugin = {
-      description    = "This is a Mage-OS fork of the validating Magento packages through a composer plugin Project found at https://github.com/magento/composer-dependency-version-audit-plugin."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the validating Magento packages through a composer plugin Project found at https://github.com/magento/composer-dependency-version-audit-plugin."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-composer-root-update-plugin = {
-      description    = "This is a Mage-OS fork of the Magento Composer Root Update Plugin found at https://github.com/magento/composer-root-update-plugin."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento Composer Root Update Plugin found at https://github.com/magento/composer-root-update-plugin."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-inventory = {
-      description    = "This is a Mage-OS fork of the Magento Inventory Project (a.k.a MSI) found at https://github.com/magento/inventory."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento Inventory Project (a.k.a MSI) found at https://github.com/magento/inventory."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-inventory-composer-installer = {
-      description    = "This is a Mage-OS fork of the Inventory Composer Installer Project found at https://github.com/magento/inventory-composer-installer."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Inventory Composer Installer Project found at https://github.com/magento/inventory-composer-installer."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["master"]
     }
 
     mage-os-led-lamp = {
@@ -482,83 +489,96 @@ variable "repositories" {
     }
 
     mageos-magento-allure-phpunit = {
-      description = "This is a Mage-OS fork of the Allure PHPUnit adapter found at https://github.com/magento/magento-allure-phpunit."
-      teams       = ["distribution"]
-      topics      = ["mage-os", "mirror", "magento", "php", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Allure PHPUnit adapter found at https://github.com/magento/magento-allure-phpunit."
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "mirror", "magento", "php", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-coding-standard = {
-      description    = "This is a Mage-OS fork of the Magento Coding Standard found at https://github.com/magento/magento-coding-standard."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento Coding Standard found at https://github.com/magento/magento-coding-standard."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-magento-composer-installer = {
-      description    = "This is a Mage-OS fork of the Magento Composer Installer Project found at https://github.com/magento/magento-composer-installer."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento Composer Installer Project found at https://github.com/magento/magento-composer-installer."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["master"]
     }
 
     mageos-magento-zend-cache = {
-      description    = "This is a Mage-OS fork of the Zend_Cache Project found at https://github.com/magento/magento-zend-cache."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Cache Project found at https://github.com/magento/magento-zend-cache."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-zend-db = {
-      description    = "This is a Mage-OS fork of the Zend_Db Project found at https://github.com/magento/magento-zend-db."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Db Project found at https://github.com/magento/magento-zend-db."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-zend-exception = {
-      description    = "This is a Mage-OS fork of the Zend_Exception Project found at https://github.com/magento/magento-zend-exception."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Exception Project found at https://github.com/magento/magento-zend-exception."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-zend-loader = {
-      description    = "This is a Mage-OS fork of the Zend_Loader Project found at https://github.com/magento/magento-zend-loader."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Loader Project found at https://github.com/magento/magento-zend-loader."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-zend-log = {
-      description    = "This is a Mage-OS fork of the Zend_Log Project found at https://github.com/magento/magento-zend-log."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Log Project found at https://github.com/magento/magento-zend-log."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-zend-memory = {
-      description    = "This is a Mage-OS fork of the Zend_Memory Project found at https://github.com/magento/magento-zend-memory."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Memory Project found at https://github.com/magento/magento-zend-memory."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-zend-pdf = {
-      description    = "This is a Mage-OS fork of the Zend_Pdf Project found at https://github.com/magento/magento-zend-pdf."
-      default_branch = "mage-os"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Pdf Project found at https://github.com/magento/magento-zend-pdf."
+      default_branch             = "mage-os"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["main"]
     }
 
     mageos-magento-zf-captcha = {
-      description    = "This is a Mage-OS fork of the Zend_Captcha Project found at https://github.com/magento/magento-zf-captcha."
-      default_branch = "main"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Captcha Project found at https://github.com/magento/magento-zf-captcha."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["*.x"]
     }
 
     mageos-magento-zf-db = {
-      description    = "This is a Mage-OS fork of the Zend_Db Project found at https://github.com/magento/magento-zf-db."
-      default_branch = "main"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Db Project found at https://github.com/magento/magento-zf-db."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["*.x"]
     }
 
     mageos-magento-zf-soap = {
-      description    = "This is a Mage-OS fork of the Zend_Soap Project found at https://github.com/magento/magento-zf-soap."
-      default_branch = "main"
-      teams          = ["distribution"]
+      description                = "This is a Mage-OS fork of the Zend_Soap Project found at https://github.com/magento/magento-zf-soap."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      branch_protection_patterns = ["*.x"]
     }
 
     mageos-magento2 = {
@@ -570,38 +590,43 @@ variable "repositories" {
     }
 
     mageos-magento2-functional-testing-framework = {
-      description    = "This is a Mage-OS fork of the Magento 2 Functional Testing Framework found at https://github.com/magento/magento2-functional-testing-framework."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento 2 Functional Testing Framework found at https://github.com/magento/magento2-functional-testing-framework."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-magento2-page-builder = {
-      description    = "This is a Mage-OS fork of the Magento2 PageBuilder Project found at https://github.com/magento/magento2-page-builder."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento2 PageBuilder Project found at https://github.com/magento/magento2-page-builder."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-magento2-sample-data = {
-      description    = "This is a Mage-OS fork of the Magento 2 Sample Data Project found at https://github.com/magento/magento2-sample-data."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento 2 Sample Data Project found at https://github.com/magento/magento2-sample-data."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["*-develop"]
     }
 
     mageos-PHPCompatibilityFork = {
-      description    = "This is a Mage-OS fork of the Magento 2 PHPCompatibility fork found at https://github.com/magento/PHPCompatibilityFork."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento 2 PHPCompatibility fork found at https://github.com/magento/PHPCompatibilityFork."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     mageos-security-package = {
-      description    = "This is a Mage-OS fork of the Magento Security Extensions Project found at https://github.com/magento/security-package."
-      default_branch = "main"
-      teams          = ["distribution"]
-      topics         = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      description                = "This is a Mage-OS fork of the Magento Security Extensions Project found at https://github.com/magento/security-package."
+      default_branch             = "main"
+      teams                      = ["distribution"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce"]
+      branch_protection_patterns = ["develop"]
     }
 
     magento-gitpod = {
@@ -713,17 +738,19 @@ variable "repositories" {
     }
 
     module-seo = {
-      description = "Comprehensive SEO and AEO for Mage-OS and Magento: structured data, Open Graph, canonical/robots, hreflang, and sitemaps"
-      teams       = ["distribution"]
-      users       = ["Sental"]
-      topics      = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce", "mage-os-lab", "extension", "seo", "aeo", "structured-data"]
+      description                = "Comprehensive SEO and AEO for Mage-OS and Magento: structured data, Open Graph, canonical/robots, hreflang, and sitemaps"
+      teams                      = ["distribution"]
+      users                      = ["Sental"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce", "mage-os-lab", "extension", "seo", "aeo", "structured-data"]
+      branch_protection_patterns = ["release/*"]
     }
 
     module-shopping-feed = {
-      description = "Product feed generation for Mage-OS and Magento Open Source. Includes Google Shopping, Local Inventory, Promotions, Meta, Microsoft, TikTok, and Pinterest presets, custom mappings, filters, scheduling, FTP/SFTP delivery, and an optional migration companion for Rocket Shopping Feeds."
-      teams       = ["distribution"]
-      users       = ["mattmacrocket"]
-      topics      = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce", "mage-os-lab", "extension", "shopping-feed", "google-shopping"]
+      description                = "Product feed generation for Mage-OS and Magento Open Source. Includes Google Shopping, Local Inventory, Promotions, Meta, Microsoft, TikTok, and Pinterest presets, custom mappings, filters, scheduling, FTP/SFTP delivery, and an optional migration companion for Rocket Shopping Feeds."
+      teams                      = ["distribution"]
+      users                      = ["mattmacrocket"]
+      topics                     = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce", "mage-os-lab", "extension", "shopping-feed", "google-shopping"]
+      branch_protection_patterns = ["release/*"]
     }
 
     module-theme-adminhtml-switcher = {
