@@ -62,7 +62,7 @@ github_repository.repositories      — source repos (auto_init, delete_branch_o
   github_branch_default             — custom default branches
   github_branch_protection          — require PR reviews (1 approval, code owner, tech-lead dismissal), team/user push restrictions
   github_branch_protection...release-please — release-please branch protection
-  github_repository_ruleset.repositories — "protected-branches" ruleset: default branch + branch_protection_patterns; no deletion/force-push, PR with 1 code-owner approval; org admins + Terraform App bypass
+  github_repository_ruleset.repositories — "protected-branches" ruleset: default branch + branch_protection_patterns; no deletion/force-push, PR with 1 code-owner approval; org admins + Terraform App bypass always; tech-lead team bypasses on PR merges only
   github_team_repository.teams      — team push access
   github_team_repository.tech-lead  — tech-lead gets maintain on all repos
   github_repository_file.codeowners — auto-generated from teams/users

@@ -211,6 +211,13 @@ resource "github_repository_ruleset" "repositories" {
     actor_id    = tonumber(var.github_app_id)
     bypass_mode = "always"
   }
+
+  # tech-lead may merge a pull request without the required review, but never push directly.
+  bypass_actors {
+    actor_type  = "Team"
+    actor_id    = tonumber(github_team.teams["tech-lead"].id)
+    bypass_mode = "pull_request"
+  }
 }
 
 resource "github_branch_default" "repositories" {

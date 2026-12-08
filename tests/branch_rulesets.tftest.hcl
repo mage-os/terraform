@@ -1,5 +1,13 @@
 mock_provider "github" {}
 
+# github_team ids are numeric in real state; the mock would generate a random string.
+override_resource {
+  target = github_team.teams["tech-lead"]
+  values = {
+    id = "4242"
+  }
+}
+
 variables {
   github_app_id = "123456"
 }
@@ -101,8 +109,8 @@ run "rules_and_bypass" {
   }
 
   assert {
-    condition     = length(github_repository_ruleset.repositories["mageos-magento2"].bypass_actors) == 2
-    error_message = "Exactly two bypass actors expected."
+    condition     = length(github_repository_ruleset.repositories["mageos-magento2"].bypass_actors) == 3
+    error_message = "Exactly three bypass actors expected."
   }
 
   assert {
@@ -126,8 +134,23 @@ run "rules_and_bypass" {
   }
 
   assert {
-    condition     = alltrue([for actor in github_repository_ruleset.repositories["mageos-magento2"].bypass_actors : actor.bypass_mode == "always"])
-    error_message = "All bypass actors must use bypass_mode = always."
+    condition     = alltrue([for actor in slice(github_repository_ruleset.repositories["mageos-magento2"].bypass_actors, 0, 2) : actor.bypass_mode == "always"])
+    error_message = "Org admins and the Terraform App must use bypass_mode = always."
+  }
+
+  assert {
+    condition     = github_repository_ruleset.repositories["mageos-magento2"].bypass_actors[2].actor_type == "Team"
+    error_message = "Third bypass actor must be the tech-lead team."
+  }
+
+  assert {
+    condition     = github_repository_ruleset.repositories["mageos-magento2"].bypass_actors[2].bypass_mode == "pull_request"
+    error_message = "tech-lead may only bypass when merging a pull request, never on direct pushes."
+  }
+
+  assert {
+    condition     = github_repository_ruleset.repositories["mageos-magento2"].bypass_actors[2].actor_id == 4242
+    error_message = "Team bypass actor must be the tech-lead team."
   }
 }
 
