@@ -310,14 +310,14 @@ variable "repositories" {
 
     devdocs-website = {
       description = "Mage-OS devdocs website"
-      teams       = ["infrastructure", "content"]
+      teams       = ["content"]
       admins      = ["DavidLambauer"]
       topics      = ["mage-os", "documentation", "ecommerce", "magento2", "adobecommerce"]
     },
 
     devdocs = {
       description = "Mage-OS devdocs"
-      teams       = ["infrastructure", "content"]
+      teams       = ["content"]
       admins      = ["DavidLambauer"]
       topics      = ["mage-os", "documentation", "ecommerce", "magento2", "adobecommerce"]
     },

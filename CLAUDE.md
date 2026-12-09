@@ -32,7 +32,7 @@ All config lives in `variables.tf` default values.
 - `description` (required, string)
 - `teams` (required, list of team keys)
 - `users` (optional, list of GitHub usernames — adds direct push access)
-- `admins` (optional, list of GitHub usernames — adds direct admin access)
+- `admins` (optional, list of GitHub usernames — direct admin access; bypasses review. Exception only, never on distribution/infrastructure repos, justify in PR)
 - `topics` (optional, list of strings)
 - `default_branch` (optional, string)
 - `homepage_url` (optional, string)

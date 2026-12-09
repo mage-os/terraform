@@ -185,6 +185,10 @@ resource "github_team_repository" "teams" {
 }
 
 # Direct admin access for individual users, from a repository's `admins` list.
+# EXCEPTION, NOT A DEFAULT: admin bypasses the classic branch protection, so the
+# holder can merge without code-owner review. Only grant it when the repo has no
+# other active reviewer. Never grant it on distribution or infrastructure repos
+# (release, CI, mirrors, this repo). Say in the PR why it's needed.
 resource "github_repository_collaborator" "admins" {
   for_each = { for i in flatten([
     for repository_name, repository in var.repositories : [
