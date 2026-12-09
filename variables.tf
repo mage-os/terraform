@@ -295,6 +295,7 @@ variable "teams" {
       members = [
         "dadolun95",
         "damienwebdev",
+        "DavidLambauer",
         "gregor-RW",
         "lucafuser",
         "mattmacrocket",
