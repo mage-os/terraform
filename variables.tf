@@ -710,7 +710,7 @@ variable "repositories" {
     module-pagebuilder-template-import-export = {
       description = "Import/Export Magento Page Builder templates"
       teams       = ["distribution", "module-maintainers"]
-      users       = ["dadolun95"]
+      users       = ["dadolun95", "SamueleMartini", "lucafuser"]
       topics      = ["mage-os", "magento", "ecommerce", "magento2", "adobecommerce", "mage-os-lab", "extension", "page-builder", "admin", "sync"]
     }
 
