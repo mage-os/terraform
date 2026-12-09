@@ -4,6 +4,16 @@ variable "github_app_installation_id" { default = null }
 variable "github_app_pem_file" { default = null }
 variable "app_node_id" { default = null }
 
+# GitHub App that release-please workflows use to open release PRs and publish
+# releases. Its private key is stored as the BOT_APP_PRIVATE_KEY secret in a
+# `release` environment that only the default branch can use. Both are optional: without
+# them no release environments are created.
+variable "release_app_node_id" { default = null }
+variable "release_app_pem" {
+  default   = null
+  sensitive = true
+}
+
 variable "organization_name" {
   default = "Mage-OS"
 }

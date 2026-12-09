@@ -126,9 +126,49 @@ resource "github_branch_protection" "repositories-release-please" {
   pattern       = each.value.release_please_branch
   restrict_pushes {
     blocks_creations = false
-    push_allowances  = [data.github_user.mage-os-ci.node_id]
+    push_allowances = concat(
+      [data.github_user.mage-os-ci.node_id],
+      var.release_app_node_id == null ? [] : [var.release_app_node_id],
+    )
   }
   force_push_bypassers = [data.github_user.mage-os-ci.node_id]
+}
+
+# Release environment for repositories that use release-please. The release
+# app's private key lives here instead of in an organization secret, so only
+# workflows running on the default branch can read it. A named branch policy is required:
+# every branch matches the "*" protection rule, so "protected branches only"
+# would let any branch use the environment.
+locals {
+  release_repositories = nonsensitive(var.release_app_pem == null) ? {} : {
+    for key, value in var.repositories : key => value
+    if try(value.release_please_branch, "") != "" && try(value.archived, false) == false
+  }
+}
+
+resource "github_repository_environment" "release" {
+  for_each    = local.release_repositories
+  repository  = github_repository.repositories[each.key].name
+  environment = "release"
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "release-main" {
+  for_each       = local.release_repositories
+  repository     = github_repository.repositories[each.key].name
+  environment    = github_repository_environment.release[each.key].environment
+  branch_pattern = try(each.value.default_branch, "main")
+}
+
+resource "github_actions_environment_secret" "release-app-private-key" {
+  for_each        = local.release_repositories
+  repository      = github_repository.repositories[each.key].name
+  environment     = github_repository_environment.release[each.key].environment
+  secret_name     = "BOT_APP_PRIVATE_KEY"
+  plaintext_value = var.release_app_pem
 }
 
 resource "github_branch_protection" "repositories" {
