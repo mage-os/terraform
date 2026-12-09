@@ -292,7 +292,17 @@ variable "teams" {
     module-maintainers = {
       name        = "module-maintainers"
       description = "Maintainers of Mage-OS Lab modules (repos tagged mage-os-lab)"
-      members     = []
+      members = [
+        "dadolun95",
+        "damienwebdev",
+        "DavidLambauer",
+        "gregor-RW",
+        "lucafuser",
+        "mattmacrocket",
+        "michielgerritsen",
+        "SamueleMartini",
+        "Sental",
+      ]
     }
 
     tech-lead = {
