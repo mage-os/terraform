@@ -39,7 +39,7 @@ The process for changing OpenTofu configuration is as follows:
 
 1. Change configuration as you wish and send a pull request.
 2. GitHub Actions will automatically be run to check the syntax of the updated configuration. For first-time users, an administrator needs to approve the run of this GitHub Action once.
-3. Administrators can now add a comment to the pull request with the text "/plan". This will dry-run the configuration changes and show the output of the applied changes.
+3. Members of the infrastructure team can now add a comment to the pull request with the text "/plan". This will dry-run the configuration changes and show the output of the applied changes.
 4. When the merge checks are fulfilled, the pull request can be merged. Another GitHub Action will automatically be triggered and will actually apply the changes.
 
 ## Executing OpenTofu Actions Locally

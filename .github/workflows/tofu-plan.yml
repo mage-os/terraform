@@ -7,17 +7,46 @@ on:
     types: [created]
 
 jobs:
-  opentofu-plan:
-    name: "OpenTofu plan"
-    # This conditional acts as an access control list to prevent exposing
-    # secrets to untrusted pull requests.
+  # Access control: the plan runs the pull request's code with the organization's
+  # secrets, so only active members of the infrastructure team may start it.
+  authorize:
+    name: "Authorize /plan"
     if: |
       github.event.issue.pull_request &&
-      github.event.comment.body == '/plan' &&
-      (
-        github.event.comment.user.login == 'Vinai' ||
-        github.event.comment.user.login == 'sprankhub'
-      )
+      github.event.comment.body == '/plan'
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      allowed: ${{ steps.membership.outputs.allowed }}
+    steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PEM_FILE }}
+          owner: ${{ github.repository_owner }}
+          permission-members: read
+
+      - name: Check infrastructure team membership
+        id: membership
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ORG: ${{ github.repository_owner }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+        run: |
+          state=$(gh api "orgs/$ORG/teams/infrastructure/memberships/$COMMENTER" --jq .state 2>/dev/null) || state=""
+          if [ "$state" = "active" ]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$COMMENTER is not an active member of the infrastructure team, skipping the plan."
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  opentofu-plan:
+    name: "OpenTofu plan"
+    needs: authorize
+    if: needs.authorize.outputs.allowed == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
