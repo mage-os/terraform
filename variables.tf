@@ -270,6 +270,9 @@ variable "teams" {
         "marcelmtz",
         "melindash",
         "michielgerritsen",
+        "pingiun",
+        "DavidLambauer",
+        "gregor-RW",
       ]
     }
 
@@ -309,8 +312,8 @@ variable "teams" {
       name        = "Tech-lead"
       description = "Technical leaders"
       members = [
-        "Vinai",
         "rhoerr",
+        "marcelmtz",
       ]
     }
   }
