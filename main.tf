@@ -179,23 +179,53 @@ resource "github_team_repository" "teams" {
   permission = "push"
 }
 
-# Direct admin access for individual users, from a repository's `admins` list.
-# EXCEPTION, NOT A DEFAULT: admin bypasses the classic branch protection, so the
-# holder can merge without code-owner review. Only grant it when the repo has no
-# other active reviewer. Never grant it on distribution or infrastructure repos
-# (release, CI, mirrors, this repo). Say in the PR why it's needed.
-resource "github_repository_collaborator" "admins" {
-  for_each = { for i in flatten([
-    for repository_name, repository in var.repositories : [
-      for user in try(repository.admins, []) : {
-        repository = repository_name
-        user       = user
-      }
-    ]
-  ]) : "${i.repository}_${i.user}" => i }
-  repository = github_repository.repositories[each.value.repository].name
-  username   = each.value.user
-  permission = "admin"
+# Direct (non-team) collaborators. Authoritative: `users` get push, `admins` get admin, and any
+# direct collaborator not listed is removed. Team access stays with github_team_repository.
+#
+# `admins` is an EXCEPTION, NOT A DEFAULT: admin bypasses the classic branch protection, so the
+# holder can merge without code-owner review. Only grant it when the repo has no other active
+# reviewer. Never grant it on distribution or infrastructure repos (release, CI, mirrors, this
+# repo). Say in the PR why it's needed.
+resource "github_repository_collaborators" "repositories" {
+  for_each   = { for key, value in var.repositories : key => value if try(value.archived, false) == false }
+  repository = github_repository.repositories[each.key].name
+
+  dynamic "user" {
+    for_each = setsubtract(toset(try(each.value.users, [])), toset(try(each.value.admins, [])))
+    content {
+      username   = user.value
+      permission = "push"
+    }
+  }
+
+  dynamic "user" {
+    for_each = toset(try(each.value.admins, []))
+    content {
+      username   = user.value
+      permission = "admin"
+    }
+  }
+
+  # Team keys are the team slugs (see var.teams).
+  dynamic "ignore_team" {
+    for_each = var.teams
+    content {
+      team_id = ignore_team.key
+    }
+  }
+
+  # ignore_team slugs are plain strings; teams must exist before the provider looks them up.
+  depends_on = [github_team.teams]
+}
+
+# The `admins` grants moved into github_repository_collaborators.repositories. Forget the old
+# resources without destroying them, so the live admin grant is never revoked in between.
+removed {
+  from = github_repository_collaborator.admins
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 resource "github_team_repository" "tech-lead" {
