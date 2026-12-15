@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 OpenTofu IaC managing the Mage-OS GitHub organization (nonprofit Magento Open Source distribution).
-Manages: org membership/roles, 6 teams, ~60 source repos, ~39 mirror repos, auto-generated repo files (CODEOWNERS, workflows).
+Manages: org membership/roles, 7 teams, ~60 source repos, ~39 mirror repos, auto-generated repo files (CODEOWNERS, workflows).
 
 ## Files
 
@@ -9,7 +9,7 @@ No modules. All config is in two files:
 - `main.tf` — provider, data sources, all resources
 - `variables.tf` — all variables with defaults as actual config (no .tfvars)
 - `.github/workflows/tofu-checks.yml` — PR: fmt + validate (no secrets)
-- `.github/workflows/tofu-plan.yml` — `/plan` PR comment triggers plan (ACL: Vinai, sprankhub)
+- `.github/workflows/tofu-plan.yml` — `/plan` PR comment triggers plan (ACL: active `infrastructure` team members)
 - `.github/workflows/tofu-apply.yml` — push to main: auto-apply
 
 ## Validation
@@ -32,10 +32,12 @@ All config lives in `variables.tf` default values.
 - `description` (required, string)
 - `teams` (required, list of team keys)
 - `users` (optional, list of GitHub usernames — adds direct push access)
+- `admins` (optional, list of GitHub usernames — direct admin access; bypasses review. Exception only, never on distribution/infrastructure repos, justify in PR)
 - `topics` (optional, list of strings)
 - `default_branch` (optional, string)
 - `homepage_url` (optional, string)
 - `archived` (optional, bool — skips branch protection + eComscan)
+- `visibility` (optional, `public`/`private`/`internal` — unset leaves GitHub's current value alone; `private` skips branch protection, which the org plan doesn't support for private repos)
 - `is_part_of_monorepo` (optional, bool — restricts push to mage-os-ci only)
 - `release_please_branch` (optional, string — adds protected branch for release-please)
 
@@ -61,6 +63,7 @@ github_repository.repositories      — source repos (auto_init, delete_branch_o
   github_branch_protection...release-please — release-please branch protection
   github_team_repository.teams      — team push access
   github_team_repository.tech-lead  — tech-lead gets maintain on all repos
+  github_repository_collaborator.admins — direct admin access from `admins`
   github_repository_file.codeowners — auto-generated from teams/users
   github_repository_file.merge-upstream-changes — for mageos-* repos with matching mirror-* repo
   github_repository_file.sansec_ecomscan_workflow — security scanning on all non-archived repos
@@ -74,6 +77,7 @@ All changes are in `variables.tf`:
 - **Add mirror repo:** add entry to `mirror_repositories` as `mirror-{name}` (auto-creates ci-only branch protection)
 - **Archive repo:** set `archived = true`
 - **Add user push access:** add `users = ["username"]` to repo entry
+- **Add user admin access:** add `admins = ["username"]` to repo entry
 - **Import existing repo:** `tofu import github_repository.repositories[\"name\"] name`
 - **Mirror-fork linkage:** `mageos-X` auto-gets `merge-upstream-changes.yml` if `mirror-X` exists
 
@@ -97,7 +101,7 @@ Only `.tf` changes trigger workflows. Concurrency group `tofu-ci` prevents paral
 
 - Mirrors: `mirror-{upstream}` (e.g., `mirror-magento2`)
 - Forks: `mageos-{upstream}` (e.g., `mageos-magento2`)
-- Lab modules: `module-{name}` with topic `mage-os-lab`
+- Lab modules: `module-{name}` with topic `mage-os-lab` and `teams = ["distribution", "module-maintainers"]` (enforced by `tests/module_maintainers.tftest.hcl`)
 - Team keys: lowercase slugs (`tech-lead`, `continuous-integration`)
 
 ## Gotchas
@@ -105,4 +109,4 @@ Only `.tf` changes trigger workflows. Concurrency group `tofu-ci` prevents paral
 - `$${{ }}` in `github_repository_file` content is intentional — escapes GitHub Actions expressions from Terraform interpolation
 - `data.github_user.users` dynamically resolves repo `users` entries — user must exist on GitHub or plan fails
 - Branch protection uses `pattern = "*"` (all branches, not just default)
-- `/plan` ACL is hardcoded in `tofu-plan.yml` `if` condition
+- `/plan` ACL: the `authorize` job in `tofu-plan.yml` checks the commenter's `infrastructure` team membership with a Terraform App token (members: read)
