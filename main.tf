@@ -110,6 +110,7 @@ resource "github_repository" "repositories" {
   delete_branch_on_merge = true
   homepage_url           = try(each.value.homepage_url, "")
   archived               = try(each.value.archived, false)
+  visibility             = try(each.value.visibility, null)
 
   lifecycle {
     # Never try to replace repository in order to change its configuration.
@@ -120,7 +121,7 @@ resource "github_repository" "repositories" {
 }
 
 resource "github_branch_protection" "repositories-release-please" {
-  for_each      = { for key, value in var.repositories : key => value if try(value.release_please_branch, "") != "" }
+  for_each      = { for key, value in var.repositories : key => value if try(value.release_please_branch, "") != "" && try(value.visibility, "public") != "private" }
   repository_id = github_repository.repositories[each.key].node_id
   pattern       = each.value.release_please_branch
   restrict_pushes {
@@ -131,7 +132,7 @@ resource "github_branch_protection" "repositories-release-please" {
 }
 
 resource "github_branch_protection" "repositories" {
-  for_each      = { for key, value in var.repositories : key => value if try(value.archived, false) == false }
+  for_each      = { for key, value in var.repositories : key => value if try(value.archived, false) == false && try(value.visibility, "public") != "private" }
   repository_id = github_repository.repositories[each.key].node_id
   pattern       = "*"
 
@@ -176,6 +177,25 @@ resource "github_team_repository" "teams" {
   team_id    = github_team.teams[each.value.team].name
   repository = github_repository.repositories[each.value.repository].name
   permission = "push"
+}
+
+# Direct admin access for individual users, from a repository's `admins` list.
+# EXCEPTION, NOT A DEFAULT: admin bypasses the classic branch protection, so the
+# holder can merge without code-owner review. Only grant it when the repo has no
+# other active reviewer. Never grant it on distribution or infrastructure repos
+# (release, CI, mirrors, this repo). Say in the PR why it's needed.
+resource "github_repository_collaborator" "admins" {
+  for_each = { for i in flatten([
+    for repository_name, repository in var.repositories : [
+      for user in try(repository.admins, []) : {
+        repository = repository_name
+        user       = user
+      }
+    ]
+  ]) : "${i.repository}_${i.user}" => i }
+  repository = github_repository.repositories[each.value.repository].name
+  username   = each.value.user
+  permission = "admin"
 }
 
 resource "github_team_repository" "tech-lead" {
@@ -265,39 +285,54 @@ on:
   pull_request_target:
   workflow_dispatch:
 
+concurrency:
+  group: $${{ github.workflow }}-$${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: $${{ github.event_name == 'pull_request_target' }}
+
 jobs:
   run-ecomscan:
-    # Skip if it's a push event on a PR (it can't access secrets)
-    if: github.event.pull_request == null || github.event_name != 'push'
     name: Run Sansec eComscan
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: read
 
     steps:
+      - name: Download eComscan
+        run: |
+          mkdir -p "$RUNNER_TEMP/scanner"
+          wget -O "$RUNNER_TEMP/scanner/ecomscan" https://ecomscan.com/downloads/linux-amd64/ecomscan
+          chmod +x "$RUNNER_TEMP/scanner/ecomscan"
+
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: $${{ github.event.pull_request.head.sha }}
+          path: source
           allow-unsafe-pr-checkout: true
           persist-credentials: false
 
-      - name: Download eComscan
-        run: wget https://ecomscan.com/downloads/linux-amd64/ecomscan
-
-      - name: Fix permissions
-        run: chmod +x ecomscan
+      - name: Remove symlinks
+        run: find source -type l -delete
 
       - name: Run eComscan
         env:
           ECOMSCAN_KEY: $${{ secrets.SANSEC_LICENSE_KEY }}
           ECOMSCAN_SKIP_SERVER_CHECKS: 1
         run: |
-          output=$(./ecomscan --no-auto-update --skip-database --deep --format=csv .)
+          if [ -z "$ECOMSCAN_KEY" ]; then
+            echo "::error::SANSEC_LICENSE_KEY is not available to this run"
+            exit 1
+          fi
+          token=$(openssl rand -hex 16)
+          echo "::stop-commands::$token"
+          output=$("$RUNNER_TEMP/scanner/ecomscan" --no-auto-update --skip-database --deep --format=csv source)
           if [ -n "$output" ]; then
             echo "Security issues found:"
             echo "$output"
+          fi
+          echo "::$token::"
+          if [ -n "$output" ]; then
             exit 1
           fi
 EOT
@@ -315,8 +350,9 @@ EOT
 }
 
 import {
-  to = github_actions_organization_permissions.this
-  id = var.organization_name
+  for_each = toset(var.import_actions_policy ? [var.organization_name] : [])
+  to       = github_actions_organization_permissions.this
+  id       = each.value
 }
 
 resource "github_actions_organization_permissions" "this" {
