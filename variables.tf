@@ -14,6 +14,12 @@ variable "administrators" {
   ]
 }
 
+variable "import_actions_policy" {
+  description = "Import the existing GitHub Actions policy. Disable only for tests with a mock provider."
+  type        = bool
+  default     = true
+}
+
 variable "allowed_actions" {
   default = [
     "Ilshidur/action-discord@*",

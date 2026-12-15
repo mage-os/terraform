@@ -350,8 +350,9 @@ EOT
 }
 
 import {
-  to = github_actions_organization_permissions.this
-  id = var.organization_name
+  for_each = toset(var.import_actions_policy ? [var.organization_name] : [])
+  to       = github_actions_organization_permissions.this
+  id       = each.value
 }
 
 resource "github_actions_organization_permissions" "this" {

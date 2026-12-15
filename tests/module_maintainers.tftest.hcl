@@ -1,5 +1,10 @@
 mock_provider "github" {}
 
+variables {
+  # OpenTofu 1.13 cannot import resources with a mock provider (opentofu/opentofu#4776).
+  import_actions_policy = false
+}
+
 run "module_maintainers_team_exists" {
   command = plan
 
