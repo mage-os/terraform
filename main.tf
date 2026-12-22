@@ -159,6 +159,13 @@ resource "github_branch_protection" "repositories" {
   }
 }
 
+# The dashboard workflow pushes snapshots to `data` with GITHUB_TOKEN, which can't be a push allowance.
+# An exact branch name takes precedence over the "*" rule above.
+resource "github_branch_protection" "dashboard-data" {
+  repository_id = github_repository.repositories["dashboard"].node_id
+  pattern       = "data"
+}
+
 resource "github_branch_default" "repositories" {
   for_each   = { for key, value in var.repositories : key => value if try(value.default_branch, "") != "" }
   repository = github_repository.repositories[each.key].name
