@@ -48,6 +48,7 @@ In general, we run OpenTofu via GitHub Actions. However, in certain cases, it mi
 
 * `TF_VAR_github_app_id`: The ID of the Mage-OS OpenTofu GitHub App, which is shown at https://github.com/organizations/mage-os/settings/apps/mage-os-terraform.
 * `TF_VAR_github_app_installation_id`: The installation ID of the Mage-OS OpenTofu GitHub App, which you find in the URL when you click on "Configure" for the respective app on https://github.com/organizations/mage-os/settings/installations.
+* `TF_VAR_github_app_lab_installation_id` (optional): The installation ID of the same app on the Mage-OS Lab organization, from https://github.com/organizations/mage-os-lab/settings/installations. Set, OpenTofu also manages that organization's GitHub Actions allowlist; unset, it leaves the lab organization alone.
 * `TF_VAR_app_node_id`: The node ID of the app, which you find out as described in the [installation docs](INSTALL.md#getting-github-app-node-id).
 * `TF_VAR_github_app_pem_file`: The contents of the private key that you can create on https://github.com/organizations/mage-os/settings/apps/mage-os-terraform.
 * `GOOGLE_APPLICATION_CREDENTIALS`: The (preferably absolute) path to the key file you can generate in Google Cloud > IAM & Admin > Service Accounts > Mage-OS Terraform account > Keys.

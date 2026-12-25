@@ -21,7 +21,7 @@ tofu init -backend=false && tofu validate  # local syntax check
 
 ## Provider/Backend
 
-Provider: `integrations/github ~> 6.2`, auth via GitHub App (`TF_VAR_github_app_id`, `TF_VAR_github_app_installation_id`, `TF_VAR_github_app_pem_file`).
+Provider: `integrations/github ~> 6.2`, auth via GitHub App (`TF_VAR_github_app_id`, `TF_VAR_github_app_installation_id`, `TF_VAR_github_app_pem_file`). A second provider, `github.lab`, manages only the mage-os-lab organization's Actions allowlist, through the same app's installation there (`TF_VAR_github_app_lab_installation_id`); with that unset, nothing in mage-os-lab is managed.
 Backend: GCS bucket `mage-os-tf-state`.
 
 ## Variable Schemas
