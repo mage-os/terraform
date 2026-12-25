@@ -1,5 +1,9 @@
 mock_provider "github" {}
 
+mock_provider "github" {
+  alias = "lab"
+}
+
 variables {
   # OpenTofu 1.13 cannot import resources with a mock provider (opentofu/opentofu#4776).
   import_actions_policy = false

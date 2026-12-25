@@ -2,6 +2,9 @@
 variable "github_app_id" { default = null }
 variable "github_app_installation_id" { default = null }
 variable "github_app_pem_file" { default = null }
+# The installation of the same GitHub App on the Mage-OS Lab organization. Unset or empty, the
+# lab organization is not managed.
+variable "github_app_lab_installation_id" { default = null }
 variable "app_node_id" { default = null }
 
 variable "organization_name" {
@@ -39,6 +42,20 @@ variable "allowed_actions" {
     "tj-actions/changed-files@*",
     "treosh/lighthouse-ci-action@*",
     "zizmorcore/zizmor-action@*",
+  ]
+}
+
+variable "lab_organization_name" {
+  description = "The separate GitHub organization for Mage-OS Lab projects."
+  default     = "mage-os-lab"
+}
+
+variable "lab_allowed_actions" {
+  description = "Actions the lab organization allows on top of allowed_actions."
+  default = [
+    "astral-sh/setup-uv@*",
+    "googleapis/release-please-action@*",
+    "webfactory/ssh-agent@*",
   ]
 }
 

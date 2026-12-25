@@ -21,6 +21,25 @@ provider "github" {
   }
 }
 
+# The Mage-OS Lab organization (github.com/mage-os-lab), through the same GitHub App's
+# installation there. Lab modules kept in this organization are configured above like any other
+# repository; this provider manages only the lab organization's own settings.
+provider "github" {
+  alias = "lab"
+  owner = var.lab_organization_name
+  app_auth {
+    id = var.github_app_id
+    # Falls back to this organization's installation so the provider can always be configured;
+    # nothing uses it unless the lab installation is set.
+    installation_id = coalesce(var.github_app_lab_installation_id, var.github_app_installation_id, "unset")
+    pem_file        = var.github_app_pem_file
+  }
+}
+
+locals {
+  manage_lab_organization = var.github_app_lab_installation_id != null && var.github_app_lab_installation_id != ""
+}
+
 data "github_user" "mage-os-ci" {
   username = "mage-os-ci"
 }
@@ -363,5 +382,26 @@ resource "github_actions_organization_permissions" "this" {
     github_owned_allowed = true
     verified_allowed     = true
     patterns_allowed     = var.allowed_actions
+  }
+}
+
+# Mage-OS Lab allows the same actions, plus the ones only lab projects use.
+import {
+  for_each = toset(var.import_actions_policy && local.manage_lab_organization ? [var.lab_organization_name] : [])
+  to       = github_actions_organization_permissions.lab[0]
+  id       = each.value
+}
+
+resource "github_actions_organization_permissions" "lab" {
+  count    = local.manage_lab_organization ? 1 : 0
+  provider = github.lab
+
+  enabled_repositories = "all"
+  allowed_actions      = "selected"
+
+  allowed_actions_config {
+    github_owned_allowed = true
+    verified_allowed     = true
+    patterns_allowed     = sort(distinct(concat(var.allowed_actions, var.lab_allowed_actions)))
   }
 }
