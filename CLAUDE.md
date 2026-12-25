@@ -61,6 +61,7 @@ github_repository.repositories      — source repos (auto_init, delete_branch_o
   github_branch_default             — custom default branches
   github_branch_protection          — require PR reviews (1 approval, code owner, tech-lead dismissal), team/user push restrictions
   github_branch_protection...release-please — release-please branch protection
+  github_repository_environment.release — `release` environment (default branch only) + BOT_APP_PRIVATE_KEY for repos with release_please_branch, when release_app_pem is set
   github_team_repository.teams      — team push access
   github_team_repository.tech-lead  — tech-lead gets maintain on all repos
   github_repository_collaborator.admins — direct admin access from `admins`
